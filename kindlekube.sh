@@ -13,6 +13,7 @@
 #   ARCH=pw2  arm-kindlepw2-linux-gnueabi
 #   ARCH=k5   arm-kindle5-linux-gnueabi
 #   ARCH=k2   arm-kindle-linux-gnueabi
+#   GFX=SOFTMIN   optional: much faster renderer, rougher picture (default SOFTGPU)
 #   TCDIR     koxtoolchain install dir (default ~/x-tools)
 #
 # What was verified: the whole game compiles and links with this backend on a PC and
@@ -23,6 +24,8 @@
 set -euo pipefail
 
 ARCH="${ARCH:-hf}"
+GFX="${GFX:-SOFTGPU}"   # SOFTGPU = best looking, SOFTMIN = much faster but rough, SOFTFP = fixed-point
+case "$GFX" in SOFTGPU|SOFTMIN|SOFTFP) ;; *) echo "GFX must be SOFTGPU, SOFTMIN or SOFTFP"; exit 1 ;; esac
 TCDIR="${TCDIR:-$HOME/x-tools}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="${WORK:-$PWD/kindlekube-build}"
@@ -579,7 +582,7 @@ echo ">> compiling ClassiCube ($JOBS jobs)"
 mkdir -p ../obj
 export CC CPU FBINK_INC
 export CFLAGS="$CPU -O2 -pipe -fno-math-errno -fvisibility=hidden -ffunction-sections -fdata-sections \
-  -DCC_WIN_BACKEND=CC_WIN_BACKEND_KINDLE -DCC_GFX_BACKEND=CC_GFX_BACKEND_SOFTGPU \
+  -DCC_WIN_BACKEND=CC_WIN_BACKEND_KINDLE -DCC_GFX_BACKEND=CC_GFX_BACKEND_$GFX \
   -DCC_AUD_BACKEND=CC_AUD_BACKEND_NULL -DCC_BUILD_TOUCH -Isrc -Ithird_party -I$FBINK_INC"
 printf '%s\n' src/*.c third_party/bearssl/*.c | xargs -P "$JOBS" -I{} bash -c \
   'f="{}"; o="../obj/$(echo "$f" | tr / _).o"; $CC $CFLAGS -c "$f" -o "$o" || { echo "FAILED: $f"; exit 255; }'
