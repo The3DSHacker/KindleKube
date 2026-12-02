@@ -14,5 +14,7 @@ Kindle Paperwhite 4, 10th gen, 2018
 
 Kindle Oasis 1/Voyage/Paperwhite 3, 7th & 8th gen, 2014-2016 (Experimental)
 
+QUICK NOTE: THIS PROJECT DOES NOT SUPPORT ANY KINDLE FIRE. ONLY E-INK KINDLES. THANK YOU FOR YOUR UNDERSTANDING.
+
 
 
